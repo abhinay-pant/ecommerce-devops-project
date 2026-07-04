@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.egg-info/
+.Python
+venv/
+env/
+.venv/
+
+# Django
+backend/staticfiles/
+backend/media/
+backend/logs/*.log
+backend/.env
+
+# Node / React
+frontend/node_modules/
+frontend/build/
+frontend/.env
+frontend/.env.local
+npm-debug.log*
+
+# Docker
+*.pid
+
+# Kubernetes secrets you might generate locally
+*-local-secret.yaml
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Terraform (if added later)
+*.tfstate
+*.tfstate.backup
+.terraform/

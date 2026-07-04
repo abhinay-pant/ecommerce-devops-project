@@ -1,0 +1,20 @@
+# AKS overlay - points at Azure Container Registry images and sets the real
+# ingress hostname. Update ACR_NAME and the host below before applying.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ecommerce
+
+resources:
+  - ../../base
+
+patches:
+  - path: patch-ingress-host.yaml
+
+images:
+  - name: yourdockerhubuser/ecommerce-backend
+    newName: yourregistry.azurecr.io/ecommerce-backend
+    newTag: latest
+  - name: yourdockerhubuser/ecommerce-frontend
+    newName: yourregistry.azurecr.io/ecommerce-frontend
+    newTag: latest

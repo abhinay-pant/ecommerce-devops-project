@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: ecommerce
+  labels:
+    app: backend
+spec:
+  replicas: 2   # Start at 2 for basic HA; HPA scales this up under load
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0   # Never drop below desired replica count during a rollout
+      maxSurge: 1         # Allow one extra pod during the update
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          # Replace with your ACR/Docker Hub image - see docs/Deployment.md
+          image: yourdockerhubuser/ecommerce-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: backend-config
+            - secretRef:
+                name: backend-secret
+          resources:
+            requests:
+              cpu: "250m"      # Guaranteed minimum - scheduler uses this to place the pod
+              memory: "256Mi"
+            limits:
+              cpu: "500m"      # Hard ceiling - container throttled, not killed, if exceeded
+              memory: "512Mi"  # Hard ceiling - container OOMKilled if exceeded
+          # readinessProbe: is this pod ready to receive traffic from the Service?
+          # Checks DB + Redis connectivity via /health/. If this fails, the pod
+          # is removed from the Service's endpoint list but NOT restarted.
+          readinessProbe:
+            httpGet:
+              path: /health/
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          # livenessProbe: is the process still alive/responsive at all?
+          # Checks /ready/ only (no DB dependency) so a slow DB never causes
+          # a restart loop. If this fails repeatedly, kubelet restarts the pod.
+          livenessProbe:
+            httpGet:
+              path: /ready/
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          volumeMounts:
+            - name: media-storage
+              mountPath: /app/media
+      volumes:
+        - name: media-storage
+          persistentVolumeClaim:
+            claimName: media-pvc

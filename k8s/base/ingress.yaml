@@ -1,0 +1,51 @@
+# Routes external traffic:
+#   /api/*  -> backend-service:8000  (Django REST API)
+#   /admin/ -> backend-service:8000  (Django admin panel)
+#   /       -> frontend-service:80   (React SPA)
+#
+# Requires an Ingress controller to already be installed on the cluster:
+#   Minikube: minikube addons enable ingress
+#   AKS:      install ingress-nginx via Helm (see docs/Deployment.md)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ecommerce-ingress
+  namespace: ecommerce
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: ecommerce.local   # Override per-environment via overlays
+      http:
+        paths:
+          - path: /api(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: backend-service
+                port:
+                  number: 8000
+          - path: /admin(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: backend-service
+                port:
+                  number: 8000
+          - path: /static(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: backend-service
+                port:
+                  number: 8000
+          - path: /(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: frontend-service
+                port:
+                  number: 80

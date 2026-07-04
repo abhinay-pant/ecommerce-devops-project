@@ -1,0 +1,22 @@
+# Minikube overlay - uses locally-built images (imagePullPolicy: Never so
+# Kubernetes doesn't try to pull from a registry) and reduces resource
+# requests to fit typical laptop resource limits.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ecommerce
+
+resources:
+  - ../../base
+
+patches:
+  - path: patch-images.yaml
+  - path: patch-resources.yaml
+
+images:
+  - name: yourdockerhubuser/ecommerce-backend
+    newName: ecommerce-backend
+    newTag: local
+  - name: yourdockerhubuser/ecommerce-frontend
+    newName: ecommerce-frontend
+    newTag: local

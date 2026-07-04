@@ -1,0 +1,17 @@
+# Persistent storage for PostgreSQL data. Without this, pod restarts would
+# wipe the entire database. ReadWriteOnce is correct here - only one Postgres
+# pod will ever mount this volume.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: ecommerce
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  # storageClassName intentionally omitted - the cluster's default
+  # StorageClass is used (works on both Minikube's "standard" and AKS's
+  # "default" managed-disk class without edits).

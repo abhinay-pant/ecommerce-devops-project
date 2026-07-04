@@ -1,0 +1,14 @@
+# ClusterIP - Postgres is never exposed outside the cluster.
+# Other pods reach it at postgres-service:5432 via Kubernetes DNS.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-service
+  namespace: ecommerce
+spec:
+  type: ClusterIP
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432

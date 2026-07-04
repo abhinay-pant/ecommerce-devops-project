@@ -1,0 +1,9 @@
+# Isolates all e-commerce resources from other workloads on the cluster.
+# Every other manifest sets namespace: ecommerce.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ecommerce
+  labels:
+    name: ecommerce
+    environment: production

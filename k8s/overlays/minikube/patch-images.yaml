@@ -1,0 +1,26 @@
+# imagePullPolicy: Never forces Kubernetes to use the image already loaded
+# into Minikube's Docker daemon via `eval $(minikube docker-env)`, instead
+# of attempting a registry pull.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: ecommerce
+spec:
+  template:
+    spec:
+      containers:
+        - name: backend
+          imagePullPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: ecommerce
+spec:
+  template:
+    spec:
+      containers:
+        - name: frontend
+          imagePullPolicy: Never

@@ -1,0 +1,17 @@
+# Shared storage for uploaded product images / user avatars across all
+# backend replicas. ReadWriteMany is required here (multiple pods write
+# concurrently) - this only works with storage classes that support RWX
+# (e.g. Azure Files on AKS). Minikube's default hostPath/standard class is
+# RWO-only, so on Minikube this PVC will stay Pending unless you install
+# a CSI driver that supports RWX, or reduce backend replicas to 1 for local testing.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: media-pvc
+  namespace: ecommerce
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 2Gi
